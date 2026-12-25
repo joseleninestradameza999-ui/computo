@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <title>Lista de Computo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --tinta: #172238;
+      --muted: #62708a;
+      --azul: #3659d9;
+      --borde: #dce4f0;
+      --fondo: #f3f6fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--tinta);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(104, 142, 255, .22), transparent 32%),
+        radial-gradient(ellipse at 88% 70%, rgba(48, 191, 181, .15), transparent 30%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.028) 0 1px, transparent 1px 18px),
+        #101a30;
+    }
+    .fondo-iconos {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      color: rgba(220, 231, 255, .11);
+      font-size: clamp(2rem, 6vw, 5rem);
+      letter-spacing: 1.7rem;
+      line-height: 2.2;
+      transform: rotate(-10deg) scale(1.2);
+      user-select: none;
+    }
+    .pagina { width: min(1080px, calc(100% - 28px)); margin: 34px auto; }
+    .encabezado { color: white; padding: 6px 4px 22px; }
+    .etiqueta { color: #9bb7ff; font-size: .76rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 7px 0 5px; font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.045em; }
+    .bajada { margin: 0; color: #c4cde0; }
+    .panel { background: rgba(255,255,255,.97); border: 1px solid rgba(255,255,255,.65); border-radius: 20px; box-shadow: 0 20px 60px rgba(3, 12, 31, .28); overflow: hidden; }
+    .contenido { padding: clamp(18px, 4vw, 30px); }
+    .formulario { padding: 20px; border: 1px solid var(--borde); border-radius: 15px; background: #f8faff; }
+    .formulario h2, .listado h2 { margin: 0; font-size: 1.12rem; }
+    .formulario p { margin: 5px 0 17px; color: var(--muted); font-size: .9rem; }
+    .campos { display: grid; grid-template-columns: 1.2fr 1.5fr .7fr; gap: 12px; }
+    label { display: grid; gap: 6px; color: #34425b; font-size: .82rem; font-weight: 650; }
+    input, textarea { width: 100%; min-width: 0; border: 1px solid #cdd7e7; border-radius: 9px; padding: 10px 11px; background: white; color: var(--tinta); font: inherit; font-size: .94rem; outline: none; }
+    textarea { min-height: 42px; resize: vertical; }
+    input:focus, textarea:focus { border-color: #6b86ef; box-shadow: 0 0 0 3px rgba(54,89,217,.12); }
+    .acciones-form { display: flex; gap: 9px; margin-top: 14px; }
+    button { border: 0; border-radius: 9px; padding: 10px 14px; color: white; background: var(--azul); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; transition: transform .15s, filter .15s; }
+    button:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    button:disabled { opacity: .65; cursor: wait; transform: none; }
+    .secundario { color: #35425a; background: #e8edf6; }
+    .peligro { color: #a93642; background: #fff0f0; }
+    .estado { min-height: 1.4em; margin: 11px 0 0; color: #246b4b; font-size: .88rem; }
+    .estado.error { color: #b42332; }
+    .listado { margin-top: 27px; }
+    .barra-listado { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .buscar { width: min(320px, 55%); }
+    .tabla-contenedor { overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid #e8edf5; vertical-align: top; }
+    th { color: #53617a; background: #f5f7fb; font-size: .75rem; letter-spacing: .045em; text-transform: uppercase; white-space: nowrap; }
+    td { font-size: .91rem; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.nombre { font-weight: 700; }
+    td.costo { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .acciones-fila { display: flex; flex-wrap: wrap; gap: 7px; min-width: 145px; }
+    .acciones-fila button { padding: 7px 10px; font-size: .8rem; }
+    .vacio { padding: 20px; color: var(--muted); text-align: center; }
+    .pie { margin: 14px 4px 0; color: #bac5d9; font-size: .78rem; text-align: center; }
+    @media (max-width: 680px) {
+      .pagina { margin: 20px auto; }
+      .campos { grid-template-columns: 1fr; }
+      .barra-listado { align-items: stretch; flex-direction: column; }
+      .buscar { width: 100%; }
+      th, td { padding: 10px; }
+      .tabla-contenedor { border-radius: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fondo-iconos" aria-hidden="true">⌨️ 🖱️ 🎧 💾 🔌 🖥️ 🎮 ⌨️ 🖱️ 🎧 💾 🔌</div>
+  <main class="pagina">
+    <header class="encabezado">
+      <div class="etiqueta">Inventario digital</div>
+      <h1>Lista de Computo</h1>
+      <p class="bajada">Administra tus accesorios de computo desde un solo lugar.</p>
+    </header>
+    <section class="panel" aria-label="Inventario de accesorios de computo">
+      <div class="contenido">
+        <form id="formulario" class="formulario">
+          <h2 id="titulo-formulario">Nuevo Accesorio</h2>
+          <p>Completa los datos del accesorio. El nombre es obligatorio.</p>
+          <div class="campos">
+            <label for="nombre">Nombre *<input id="nombre" name="nombre" required maxlength="160" autocomplete="off"></label>
+            <label for="descripcion">Descripcion<textarea id="descripcion" name="descripcion" rows="1"></textarea></label>
+            <label for="costo">Costo<input id="costo" name="costo" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          </div>
+          <div class="acciones-form">
+            <button id="guardar" type="submit">Guardar</button>
+            <button id="cancelar" class="secundario" type="button" hidden>Cancelar edicion</button>
+          </div>
+          <p id="mensaje-formulario" class="estado" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="listado" aria-labelledby="titulo-listado">
+          <div class="barra-listado">
+            <h2 id="titulo-listado">Accesorios registrados</h2>
+            <label class="buscar" for="busqueda">Buscar por nombre<input id="busqueda" type="search" placeholder="Ej.: teclado, audifonos..." autocomplete="off"></label>
+          </div>
+          <div class="tabla-contenedor">
+            <table>
+              <thead><tr><th>Nombre</th><th>Descripcion</th><th>Costo</th><th>Acciones</th></tr></thead>
+              <tbody id="filas"><tr><td colspan="4" class="vacio">Cargando...</td></tr></tbody>
+            </table>
+          </div>
+          <p id="mensaje-listado" class="estado" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+    <p class="pie">Inventario de accesorios de computo</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const URL_SUPABASE = 'https://sbklvzfjrlnzagfpoeli.supabase.co';
+    const LLAVE_PUBLICA = 'sb_publishable_Nr0jkB5u3ofmCUQ70iB1MQ_THCpFTb1';
+    const supabase = window.supabase.createClient(URL_SUPABASE, LLAVE_PUBLICA);
+
+    const formulario = document.getElementById('formulario');
+    const campoNombre = document.getElementById('nombre');
+    const campoDescripcion = document.getElementById('descripcion');
+    const campoCosto = document.getElementById('costo');
+    const campoBusqueda = document.getElementById('busqueda');
+    const filas = document.getElementById('filas');
+    const botonGuardar = document.getElementById('guardar');
+    const botonCancelar = document.getElementById('cancelar');
+    const tituloFormulario = document.getElementById('titulo-formulario');
+    const mensajeFormulario = document.getElementById('mensaje-formulario');
+    const mensajeListado = document.getElementById('mensaje-listado');
+    let accesorios = [];
+    let idEnEdicion = null;
+
+    function mostrarMensaje(elemento, texto, esError = false) {
+      elemento.textContent = texto;
+      elemento.classList.toggle('error', esError);
+    }
+
+    function describirError(error) {
+      return error && error.message ? error.message : 'Ocurrio un problema inesperado.';
+    }
+
+    function celda(texto, clase = '') {
+      const elemento = document.createElement('td');
+      elemento.textContent = texto;
+      if (clase) elemento.className = clase;
+      return elemento;
+    }
+
+    function dibujarTabla() {
+      filas.replaceChildren();
+      const termino = campoBusqueda.value.trim().toLocaleLowerCase('es');
+      const visibles = accesorios.filter((accesorio) =>
+        String(accesorio.nombre || '').toLocaleLowerCase('es').includes(termino)
+      );
+
+      if (visibles.length === 0) {
+        const fila = document.createElement('tr');
+        const celdaVacia = document.createElement('td');
+        celdaVacia.colSpan = 4;
+        celdaVacia.className = 'vacio';
+        celdaVacia.textContent = accesorios.length === 0
+          ? 'No hay accesorios de computo registrados.'
+          : 'No se encontraron accesorios con ese nombre.';
+        fila.append(celdaVacia);
+        filas.append(fila);
+        return;
+      }
+
+      visibles.forEach((accesorio) => {
+        const fila = document.createElement('tr');
+        fila.append(celda(accesorio.nombre || '', 'nombre'));
+        fila.append(celda(accesorio.descripcion || '—'));
+        const valorCosto = accesorio.costo === null || accesorio.costo === undefined || accesorio.costo === ''
+          ? '—'
+          : Number(accesorio.costo).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        fila.append(celda(valorCosto, 'costo'));
+
+        const celdaAcciones = document.createElement('td');
+        const acciones = document.createElement('div');
+        acciones.className = 'acciones-fila';
+        const editar = document.createElement('button');
+        editar.type = 'button';
+        editar.className = 'secundario';
+        editar.textContent = 'Editar';
+        editar.addEventListener('click', () => iniciarEdicion(accesorio));
+        const eliminar = document.createElement('button');
+        eliminar.type = 'button';
+        eliminar.className = 'peligro';
+        eliminar.textContent = 'Eliminar';
+        eliminar.addEventListener('click', () => eliminarAccesorio(accesorio));
+        acciones.append(editar, eliminar);
+        celdaAcciones.append(acciones);
+        fila.append(celdaAcciones);
+        filas.append(fila);
+      });
+    }
+
+    async function cargarAccesorios() {
+      mostrarMensaje(mensajeListado, '');
+      const { data, error } = await supabase
+        .from('producto')
+        .select('id, nombre, descripcion, costo')
+        .order('nombre', { ascending: true });
+
+      if (error) {
+        accesorios = [];
+        dibujarTabla();
+        mostrarMensaje(mensajeListado, 'No se pudieron cargar los accesorios: ' + describirError(error), true);
+        return;
+      }
+      accesorios = data || [];
+      dibujarTabla();
+    }
+
+    function iniciarEdicion(accesorio) {
+      idEnEdicion = accesorio.id;
+      campoNombre.value = accesorio.nombre || '';
+      campoDescripcion.value = accesorio.descripcion || '';
+      campoCosto.value = accesorio.costo ?? '';
+      tituloFormulario.textContent = 'Editar Accesorio';
+      botonCancelar.hidden = false;
+      mostrarMensaje(mensajeFormulario, 'Editando: ' + (accesorio.nombre || 'accesorio'));
+      campoNombre.focus();
+      formulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelarEdicion() {
+      idEnEdicion = null;
+      formulario.reset();
+      tituloFormulario.textContent = 'Nuevo Accesorio';
+      botonCancelar.hidden = true;
+      mostrarMensaje(mensajeFormulario, 'Edicion cancelada.');
+    }
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const nombre = campoNombre.value.trim();
+      if (!nombre) {
+        mostrarMensaje(mensajeFormulario, 'Escribe el nombre del accesorio.', true);
+        campoNombre.focus();
+        return;
+      }
+      const costoTexto = campoCosto.value.trim();
+      const registro = {
+        nombre,
+        descripcion: campoDescripcion.value.trim() || null,
+        costo: costoTexto === '' ? null : Number(costoTexto)
+      };
+      if (costoTexto !== '' && (!Number.isFinite(registro.costo) || registro.costo < 0)) {
+        mostrarMensaje(mensajeFormulario, 'Ingresa un costo valido, igual o mayor que cero.', true);
+        campoCosto.focus();
+        return;
+      }
+
+      botonGuardar.disabled = true;
+      mostrarMensaje(mensajeFormulario, idEnEdicion === null ? 'Guardando accesorio...' : 'Actualizando accesorio...');
+      try {
+        const resultado = idEnEdicion === null
+          ? await supabase.from('producto').insert(registro)
+          : await supabase.from('producto').update(registro).eq('id', idEnEdicion);
+        if (resultado.error) throw resultado.error;
+        const eraEdicion = idEnEdicion !== null;
+        idEnEdicion = null;
+        formulario.reset();
+        tituloFormulario.textContent = 'Nuevo Accesorio';
+        botonCancelar.hidden = true;
+        mostrarMensaje(mensajeFormulario, eraEdicion ? 'Accesorio actualizado correctamente.' : 'Accesorio guardado correctamente.');
+        await cargarAccesorios();
+      } catch (error) {
+        mostrarMensaje(mensajeFormulario, 'No se pudo guardar el accesorio: ' + describirError(error), true);
+      } finally {
+        botonGuardar.disabled = false;
+      }
+    });
+
+    async function eliminarAccesorio(accesorio) {
+      const nombre = accesorio.nombre || 'este accesorio';
+      if (!window.confirm('¿Seguro que deseas eliminar "' + nombre + '"?')) return;
+      mostrarMensaje(mensajeListado, 'Eliminando accesorio...');
+      const { error } = await supabase.from('producto').delete().eq('id', accesorio.id);
+      if (error) {
+        mostrarMensaje(mensajeListado, 'No se pudo eliminar el accesorio: ' + describirError(error), true);
+        return;
+      }
+      if (idEnEdicion === accesorio.id) cancelarEdicion();
+      mostrarMensaje(mensajeListado, 'Accesorio eliminado correctamente.');
+      await cargarAccesorios();
+    }
+
+    botonCancelar.addEventListener('click', cancelarEdicion);
+    campoBusqueda.addEventListener('input', dibujarTabla);
+    cargarAccesorios().catch((error) => {
+      filas.replaceChildren();
+      mostrarMensaje(mensajeListado, 'No se pudieron cargar los accesorios: ' + describirError(error), true);
+    });
+  </script>
+</body>
+</html>
+
